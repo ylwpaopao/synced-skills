@@ -1,13 +1,13 @@
 {
   "version": 1,
-  "checkedWeek": "2026-11-23",
+  "checkedWeek": "2026-11-30",
   "sources": {
     "gt": {
       "repository": "https://gitea.com/gitea/cli.git",
       "ref": "main",
       "path": "skills/gt",
       "license": "LICENSE",
-      "commit": "fb49fb39e4fdc353af5147ded9ae8e21736d28d9944b116d9402c30b85cdb7b0"
+      "commit": "8b7850baffdb9826ac57bd60442c71606c5d2aa8c239446c52bce4c1ada40ec4"
     }
   }
 }
