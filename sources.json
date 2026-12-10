@@ -5,5 +5,13 @@
     "ref": "main",
     "path": "skills/gt",
     "license": "LICENSE"
+  },
+  {
+    "id": "edgartools",
+    "repository": "https://github.com/dgunning/edgartools.git",
+    "ref": "main",
+    "path": "edgar/ai/skills",
+    "license": "LICENSE.txt",
+    "format": "edgartools"
   }
 ]

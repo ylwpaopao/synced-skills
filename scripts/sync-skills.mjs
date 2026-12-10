@@ -3,6 +3,15 @@ import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, re
 import { tmpdir } from "node:os";
 import { basename, isAbsolute, join, resolve } from "node:path";
 
+const edgarToolsTopics = ["financials", "funds", "holdings", "ownership", "reports", "xbrl"];
+const edgarToolsDocs = [
+  "edgar/entity/docs/Company.md",
+  "edgar/entity/docs/EntityFiling.md",
+  "edgar/entity/docs/EntityFilings.md",
+  "edgar/xbrl/docs/XBRL.md",
+  "edgar/xbrl/docs/Statement.md",
+];
+
 function git(cwd, ...args) {
   const result = spawnSync("git", ["-c", "core.hooksPath=/dev/null", ...args], {
     cwd,
@@ -36,6 +45,7 @@ function validate(sources) {
     }
     if (typeof source.ref !== "string" || !source.ref.trim()) throw new Error(`Missing ref for ${source.id}`);
     if (!validPath(source.path, true) || !validPath(source.license)) throw new Error(`Invalid upstream path for ${source.id}`);
+    if (source.format !== undefined && source.format !== "edgartools") throw new Error(`Unsupported skill format for ${source.id}`);
   }
 }
 
@@ -48,6 +58,35 @@ function assertTree(path) {
     }
   } else if (!info.isFile()) {
     throw new Error(`Unsupported file type: ${path}`);
+  }
+}
+
+function copyMatchingFiles(source, destination, extensions) {
+  mkdirSync(destination, { recursive: true });
+  for (const entry of readdirSync(source, { withFileTypes: true })) {
+    if (entry.isFile() && extensions.test(entry.name)) {
+      cpSync(join(source, entry.name), join(destination, entry.name));
+    }
+  }
+}
+
+function prepareEdgarTools(checkout, source, destination) {
+  // Match the upstream Claude Desktop export using Git files as data.
+  copyMatchingFiles(join(source, "core"), destination, /\.(md|yaml)$/);
+  for (const topic of edgarToolsTopics) {
+    const topicPath = join(source, topic);
+    if (!lstatSync(join(topicPath, "skill.yaml")).isFile()) throw new Error(`Invalid EdgarTools topic: ${topic}`);
+    copyMatchingFiles(topicPath, join(destination, topic), /\.yaml$/);
+  }
+  const forms = join(source, "forms.yaml");
+  if (!lstatSync(forms).isFile()) throw new Error("Invalid EdgarTools form mappings");
+  cpSync(forms, join(destination, "forms.yaml"));
+  const apiReference = join(destination, "api-reference");
+  mkdirSync(apiReference);
+  for (const doc of edgarToolsDocs) {
+    const path = join(checkout, doc);
+    if (!lstatSync(path).isFile()) throw new Error(`Invalid EdgarTools API reference: ${doc}`);
+    cpSync(path, join(apiReference, basename(doc)));
   }
 }
 
@@ -87,19 +126,26 @@ export function syncSkills(root, date = new Date()) {
       git(checkout, "remote", "add", "upstream", source.repository);
       git(checkout, "fetch", "--quiet", "--depth=1", "--filter=blob:none", "--no-tags", "upstream", source.ref);
       const commit = git(checkout, "rev-parse", "FETCH_HEAD");
-      git(checkout, "checkout", "--quiet", "FETCH_HEAD", "--", source.path, source.license);
+      const isEdgarTools = source.format === "edgartools";
+      const extraPaths = isEdgarTools ? edgarToolsDocs : [];
+      git(checkout, "checkout", "--quiet", "FETCH_HEAD", "--", source.path, source.license, ...extraPaths);
       const skillPath = join(checkout, source.path);
       const licensePath = join(checkout, source.license);
       assertTree(skillPath);
       assertTree(licensePath);
-      if (!lstatSync(join(skillPath, "SKILL.md")).isFile() || !lstatSync(licensePath).isFile()) {
+      if (!lstatSync(join(skillPath, isEdgarTools ? "core/SKILL.md" : "SKILL.md")).isFile() || !lstatSync(licensePath).isFile()) {
         throw new Error(`Missing SKILL.md or license for ${source.id}`);
       }
-      cpSync(skillPath, prepared, { recursive: true, filter: (path) => basename(path) !== ".git" });
+      if (isEdgarTools) {
+        prepareEdgarTools(checkout, skillPath, prepared);
+      } else {
+        cpSync(skillPath, prepared, { recursive: true, filter: (path) => basename(path) !== ".git" });
+      }
       const preparedLicense = join(temporary, "licenses", source.id);
       mkdirSync(preparedLicense, { recursive: true });
       cpSync(licensePath, join(preparedLicense, "LICENSE"));
-      lock.sources[source.id] = { repository: source.repository, ref: source.ref, path: source.path, license: source.license, commit };
+      const { repository, ref, path, license, format } = source;
+      lock.sources[source.id] = { repository, ref, path, license, format, commit };
     }
 
     mkdirSync(skills, { recursive: true });

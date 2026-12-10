@@ -8,6 +8,14 @@
       "path": "skills/gt",
       "license": "LICENSE",
       "commit": "9cf7d40f729c96489e0257bee815d55c705b76974135ee5db14d6feefb95b773"
+    },
+    "edgartools": {
+      "repository": "https://github.com/dgunning/edgartools.git",
+      "ref": "main",
+      "path": "edgar/ai/skills",
+      "license": "LICENSE.txt",
+      "format": "edgartools",
+      "commit": "2127f351dbe4fba2d23ed405d7f3388c1f8a08d8"
     }
   }
 }

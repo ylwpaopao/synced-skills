@@ -82,6 +82,47 @@ test("preserves an original skill license without overwriting it with the reposi
   expect(snapshot(join(root, "skills/demo"))).toEqual(snapshot(join(upstream, "skills/demo")));
 });
 
+test("assembles the full EdgarTools export from its split upstream layout", () => {
+  const { upstream, root, sources, configure } = fixture();
+  const path = "edgar/ai/skills";
+  const entry = "---\nname: EdgarTools\ndescription: SEC filings\n---\n";
+  file(join(upstream, path, "core/SKILL.md"), entry);
+  file(join(upstream, path, "core/skill.yaml"), "core: true\n");
+  file(join(upstream, path, "core/__init__.py"), "raise RuntimeError('must not run')\n");
+  const topics = ["financials", "funds", "holdings", "ownership", "reports", "xbrl"];
+  for (const topic of topics) {
+    file(join(upstream, path, topic, "skill.yaml"), `${topic}: true\n`);
+  }
+  file(join(upstream, path, "forms.yaml"), "forms: []\n");
+  const docs = ["entity/docs/Company.md", "entity/docs/EntityFiling.md", "entity/docs/EntityFilings.md", "xbrl/docs/XBRL.md", "xbrl/docs/Statement.md"];
+  for (const doc of docs) file(join(upstream, "edgar", doc), `# ${doc}\n`);
+  git(upstream, "add", ".");
+  git(upstream, "commit", "-m", "Add split skill files");
+  configure([{ ...sources[0], id: "edgartools", path, format: "edgartools" }]);
+
+  const result = run(root);
+  expect(result.status, result.stderr).toBe(0);
+  const installed = join(root, "skills/edgartools");
+  expect(readdirSync(installed).sort()).toEqual(["SKILL.md", "api-reference", "forms.yaml", "skill.yaml", ...topics].sort());
+  expect(readFileSync(join(installed, "SKILL.md"), "utf8")).toBe(entry);
+  for (const topic of topics) {
+    expect(readFileSync(join(installed, topic, "skill.yaml"), "utf8")).toBe(`${topic}: true\n`);
+  }
+  for (const doc of docs) {
+    expect(readFileSync(join(installed, "api-reference", doc.split("/").at(-1)), "utf8")).toBe(`# ${doc}\n`);
+  }
+  expect(readFileSync(join(root, "licenses/edgartools/LICENSE"), "utf8")).toBe("Upstream license.\n");
+  const lock = JSON.parse(readFileSync(join(root, "sources.lock.json"), "utf8"));
+  expect(lock.sources.edgartools).toMatchObject({ format: "edgartools", commit: git(upstream, "rev-parse", "HEAD") });
+
+  rmSync(join(upstream, path, "funds/skill.yaml"));
+  git(upstream, "add", "-u");
+  git(upstream, "commit", "-m", "Remove part of the split skill");
+  const previous = snapshot(installed);
+  expect(run(root).status).not.toBe(0);
+  expect(snapshot(installed)).toEqual(previous);
+});
+
 test("repairs existing copies by removing previously injected files", () => {
   const { upstream, root } = fixture();
   file(join(root, "skills/demo/LICENSE"), "Previously injected license.\n");
