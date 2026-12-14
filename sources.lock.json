@@ -1,13 +1,13 @@
 {
   "version": 1,
-  "checkedWeek": "2026-12-07",
+  "checkedWeek": "2026-12-14",
   "sources": {
     "gt": {
       "repository": "https://gitea.com/gitea/cli.git",
       "ref": "main",
       "path": "skills/gt",
       "license": "LICENSE",
-      "commit": "9cf7d40f729c96489e0257bee815d55c705b76974135ee5db14d6feefb95b773"
+      "commit": "f52696a5930f6469d50f4078ec0253394857c4290e3c6c41c5d572d92ff6db71"
     },
     "edgartools": {
       "repository": "https://github.com/dgunning/edgartools.git",
@@ -15,7 +15,7 @@
       "path": "edgar/ai/skills",
       "license": "LICENSE.txt",
       "format": "edgartools",
-      "commit": "2127f351dbe4fba2d23ed405d7f3388c1f8a08d8"
+      "commit": "f41751beed5c9bc89810518f72d07b6aa7a4b31d"
     }
   }
 }
