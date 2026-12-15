@@ -9,9 +9,12 @@
 | --- | --- | --- |
 | `gt` | [Gitea CLI / skills/gt](https://gitea.com/gitea/cli/src/branch/main/skills/gt) | `main` |
 | `edgartools` | [EdgarTools / edgar/ai/skills](https://github.com/dgunning/edgartools/tree/main/edgar/ai/skills) | `main` |
+| `lit-review` | [pedrohcgs/claude-code-my-workflow / .claude/skills/lit-review](https://github.com/pedrohcgs/claude-code-my-workflow/tree/main/.claude/skills/lit-review) | `main` |
 
 `gt` 程序需要另外安装；macOS 可运行 `brew install gitea-cli`。
 同步 `main` 会取得最新 skill，需要与旧版 CLI 严格匹配时，可把来源的 `ref` 固定到合适的 tag 或 commit。
+
+`lit-review` 默认的引文核验依赖上游目录外的[核验规则](https://github.com/pedrohcgs/claude-code-my-workflow/blob/main/.claude/rules/post-flight-verification.md)和 [`claim-verifier` 子代理](https://github.com/pedrohcgs/claude-code-my-workflow/blob/main/.claude/agents/claim-verifier.md)。单独安装此 Skill 不包含这两项。
 
 ## 在 CC Switch 中使用
 

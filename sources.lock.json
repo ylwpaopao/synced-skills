@@ -16,6 +16,13 @@
       "license": "LICENSE.txt",
       "format": "edgartools",
       "commit": "f41751beed5c9bc89810518f72d07b6aa7a4b31d"
+    },
+    "lit-review": {
+      "repository": "https://github.com/pedrohcgs/claude-code-my-workflow.git",
+      "ref": "main",
+      "path": ".claude/skills/lit-review",
+      "license": "LICENSE",
+      "commit": "fe7077463c06e6d1572bb6c13d1b00525a4ff28e"
     }
   }
 }

@@ -13,5 +13,12 @@
     "path": "edgar/ai/skills",
     "license": "LICENSE.txt",
     "format": "edgartools"
+  },
+  {
+    "id": "lit-review",
+    "repository": "https://github.com/pedrohcgs/claude-code-my-workflow.git",
+    "ref": "main",
+    "path": ".claude/skills/lit-review",
+    "license": "LICENSE"
   }
 ]
